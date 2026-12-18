@@ -245,6 +245,7 @@ test("antigravity（usage 形态）：5H / 7D 两条横条显示剩余百分比"
 		balance: { isAvailable: null, total: null, currency: null },
 		usage: {
 			plan: "pro",
+			family: "google",
 			windows: [
 				{ key: "5h", percent: 1.07, resetsAt: now + 3 * 3600_000 },
 				{ key: "7d", percent: 1.02, resetsAt: now + 7 * 24 * 3600_000 },
@@ -266,9 +267,43 @@ test("antigravity（usage 形态）：5H / 7D 两条横条显示剩余百分比"
 	const widths = widthsOfTree(tree, react);
 	assert.ok(widths.some((w) => w === "98.93%"), `应有 5h 横条填充宽度 98.93%：${JSON.stringify(widths)}`);
 	assert.ok(widths.some((w) => w === "98.98%"), `应有 7d 横条填充宽度 98.98%：${JSON.stringify(widths)}`);
-	// 悬浮说明按窗口给"已用百分比 + 距重置时间"。
+	// 悬浮说明按窗口给"已用百分比 + 距重置时间"，并标出是哪一族限额（Gemini）。
 	assert.ok(titles.some((line) => line.includes("5 小时") && line.includes("已用 1%")), `5h 说明：${JSON.stringify(titles)}`);
 	assert.ok(titles.some((line) => line.includes("7 天")), `7d 说明：${JSON.stringify(titles)}`);
+	assert.ok(titles.some((line) => line.includes("Gemini · 5 小时")), `google 族应标 Gemini：${JSON.stringify(titles)}`);
+});
+
+test("antigravity（Claude 族，无重置时间）：显示 anthropic 自己的 0% 已用，悬浮说明标 Claude", async () => {
+	const now = Date.now();
+	const { text, titles, tree, react } = await render({
+		ok: true,
+		provider: { id: "antigravity", displayName: "Antigravity", kind: "usage", reason: null, via: "exact" },
+		balance: { isAvailable: null, total: null, currency: null },
+		usage: {
+			plan: "pro",
+			family: "anthropic",
+			windows: [
+				{ key: "5h", percent: 0, resetsAt: null },
+				{ key: "7d", percent: 0, resetsAt: null },
+			],
+		},
+		local: null,
+		tier: { input: null, cacheRead: null, cacheWrite: null, output: null, model: "claude-sonnet-5-5", known: false, currency: "CNY", window: null },
+		next: { peak: false, at: null, ms: 0 },
+		peak: false,
+		updatedAt: now,
+		errors: [],
+	});
+	// 剩余 100% → 两条横条都满格，行尾 100；没有重置时间也能显示。
+	assert.match(text, /5H/);
+	assert.match(text, /7D/);
+	assert.match(text, /100/);
+	const widths = widthsOfTree(tree, react);
+	assert.ok(widths.filter((w) => w === "100%").length >= 2, `两条 100% 横条：${JSON.stringify(widths)}`);
+	const tip = titles.join(" | ");
+	assert.match(tip, /Claude · 5 小时：已用 0%/);
+	assert.match(tip, /Claude · 7 天：已用 0%/);
+	assert.doesNotMatch(tip, /重置/, "没有重置时刻时不应编造重置倒计时");
 });
 
 test("kind=usage：千问 Token Plan 按订阅卡片画「当前周期」，亚 1% 保留两位小数", async () => {

@@ -258,7 +258,8 @@ function agyPool(overrides = {}) {
             weeklyResetTime: '2026-12-20T14:57:39Z',
             updatedAt: 1797173868701,
           },
-          anthropic: { remainingFraction: 0, updatedAt: 1797173868701 },
+          // 这一族上游没给任何比例（只有组描述）——用来测试"读不到时回落 google"。
+          anthropic: { description: 'Models within this group: Claude', updatedAt: 1797173868701 },
         },
         cooldowns: {},
       },
@@ -292,6 +293,39 @@ test('Antigravity：剩余比例换算成 5h / 7d 的已用百分比', () => {
   assert.equal(result.usage.plan, 'pro');
   assert.equal(result.meta.account, '主账号');
   assert.equal(result.meta.family, 'google');
+  // 实际展示的配额族（悬浮说明据此标注 Gemini / Claude）。
+  assert.equal(result.usage.family, 'google');
+});
+
+test('Antigravity：Claude 一系只有比例、没有重置时刻 → 仍用 anthropic 自己的数', () => {
+  // 线上 agy-link 写进来的 anthropic 族长这样：remainingFraction / weeklyFraction
+  // 都有，但 resetTime / weeklyResetTime 缺席。不能因为没有重置时刻就回落到
+  // google 族——那会把 Gemini 的数字当成 Claude 的额度显示。
+  const dir = tempDir();
+  const pool = agyPool();
+  pool.accounts[0].quotas.anthropic = {
+    remainingFraction: 1,
+    weeklyFraction: 1,
+    description: 'Models within this group: Claude Opus 5.5, Claude Sonnet 5.5',
+    updatedAt: 1797574388704,
+  };
+  writeJson(join(dir, 'pool.json'), pool);
+  const result = readAntigravityAccount({ DSH_AGY_POOL_FILE: join(dir, 'pool.json') }, { model: 'claude-sonnet-5-5' });
+  assert.equal(result.ok, true);
+  assert.equal(result.meta.family, 'anthropic');
+  assert.equal(result.meta.shownFamily, 'anthropic');
+  assert.equal(result.usage.family, 'anthropic');
+  // 剩余 100% → 已用 0%；两条窗口都在，只是没有重置时间。
+  assert.deepEqual(result.usage.windows.map((w) => w.key), ['5h', '7d']);
+  assert.deepEqual(result.usage.windows.map((w) => w.percent), [0, 0]);
+  assert.deepEqual(result.usage.windows.map((w) => w.resetsAt), [null, null]);
+  // Gemini 族的读数不受影响，仍是夹具里的 google 数字。
+  const gemini = readAntigravityAccount({ DSH_AGY_POOL_FILE: join(dir, 'pool.json') }, { model: 'gemini-4-neon' });
+  assert.equal(gemini.usage.family, 'google');
+  assert.ok(Math.abs(gemini.usage.windows[0].percent - 1.07329) < 0.01);
+  // 模型名认不出（空）时没有 Claude 线索，走 google 主族。
+  const unknown = readAntigravityAccount({ DSH_AGY_POOL_FILE: join(dir, 'pool.json') }, {});
+  assert.equal(unknown.usage.family, 'google');
 });
 
 test('Antigravity：Claude 一系走 anthropic 族，读不到时回落 google', () => {
@@ -301,15 +335,18 @@ test('Antigravity：Claude 一系走 anthropic 族，读不到时回落 google',
   assert.equal(antigravityFamilyOf(''), 'google');
 
   const dir = tempDir();
-  // anthropic 只剩一个 0 比例、没有重置时间 → 不可用，回落 google 的两个窗口。
+  // anthropic 连一个有效的剩余比例都没有（只有组描述）→ 不可用，回落 google 的两个窗口。
   writeJson(join(dir, 'pool.json'), agyPool());
   const env = { DSH_AGY_POOL_FILE: join(dir, 'pool.json') };
   const result = readAntigravityAccount(env, { model: 'claude-opus-5-5' });
   assert.equal(result.ok, true);
   assert.equal(result.meta.family, 'anthropic');
+  assert.equal(result.meta.shownFamily, 'google');
+  assert.equal(result.usage.family, 'google');
   assert.deepEqual(result.usage.windows.map((w) => w.key), ['5h', '7d']);
+  assert.ok(Math.abs(result.usage.windows[0].percent - 1.07329) < 0.01, '回落时应是 google 的数字');
 
-  // anthropic 族完整时优先用它自己的数。
+  // anthropic 族有比例时优先用它自己的数（无论有没有重置时刻）。
   const dir2 = tempDir();
   const pool = agyPool();
   pool.accounts[0].quotas.anthropic = {
@@ -320,6 +357,7 @@ test('Antigravity：Claude 一系走 anthropic 族，读不到时回落 google',
   };
   writeJson(join(dir2, 'pool.json'), pool);
   const own = readAntigravityAccount({ DSH_AGY_POOL_FILE: join(dir2, 'pool.json') }, { model: 'claude-opus-5-5' });
+  assert.equal(own.usage.family, 'anthropic');
   assert.equal(own.usage.windows[0].percent, 50);
   assert.equal(own.usage.windows[1].percent, 75);
 });
