@@ -1,7 +1,7 @@
 # Fork 变更说明：本地读数（豆包驿站 / WorkBuddy / Antigravity / 百炼）与 UI 改进
 
 本仓库是 [`@dougen/dsh-deepseek-usage`](https://github.com/dougen/dsh-deepseek-usage)
-**0.23.0** 的 fork（版本号 **0.23.1**），在原插件上增加了：
+**0.23.0** 的 fork（版本号 **0.23.2**），在原插件上增加了：
 
 1. **kind = `local`** 的一类账户读数：侧边栏那张「DeepSeek 用量」卡片跟随当前对话
    选中的模型，切到豆包 / WorkBuddy / Antigravity 的路由时，显示它们自己的余量与用量；
@@ -129,3 +129,26 @@ node --test test/local.test.mjs test/client-local.test.mjs test/bailian.test.mjs
 - Antigravity 的 OAuth 失效（`authRequired`）或配额接口暂时不可用
   （`quotaUnavailable`）时，卡片给对应说明而不是显示上一次的旧比例。
 - 从 npm 安装上游包（`dsh plugin update @dougen/dsh-deepseek-usage`）会用官方版本覆盖本 fork。
+
+## 不限额度（kind = `unlimited`）
+
+本地 / 自托管模型（llama.cpp、vLLM 等，本机 `local-qwen4`）没有账户口径，既不消耗
+额度也没有可查余额。需要让侧边栏卡片显示「∞」时，在 profile 的 `cordis.patch.yml`
+里把路由映射到能力 `unlimited`：
+
+```yaml
+- id: deepseek-usage
+  name: "@dougen/dsh-deepseek-usage"
+  config:
+    providerAliases:
+      - provider: local-qwen4
+        capability: unlimited
+```
+
+- `lib/accounts.js`：新增 `UNLIMITED_PROVIDERS`（`unlimited`，`kind: 'unlimited'`，无凭据引用）。
+- `lib/index.js`：`readAccountCached` 与主路由在凭据解析前拦下 `kind === 'unlimited'`，
+  不读凭据、不联网，响应 `provider.kind = 'unlimited'`、`errors: []`。
+- `lib/providers.js`：映射到 `unlimited` 的目标不派生凭据引用（同 OAuth 目标）。
+- `lib/client.js`：卡片显示 `∞` 与「无限额度 / Unlimited」标签，折叠态用中性灰点；
+  设置页下拉新增「无限额度 (unlimited)」，该行不显示凭据引用输入框。
+- `test/unlimited.test.mjs`（新增）：能力表、映射解析、宿主路由与客户端渲染。
