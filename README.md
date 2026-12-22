@@ -2,7 +2,7 @@
 
 # dsh-deepseek-usage
 
-> **Fork notice.** This repository is a fork of [dougen/dsh-deepseek-usage](https://github.com/dougen/dsh-deepseek-usage) (MIT), based on upstream **0.23.0** (version `0.23.1`). It adds: local account readings for Doubao Dock / WorkBuddy / Antigravity (read-only parsing of their local state files, no keys needed), a Bailian Token Plan reading via the `bl` CLI, **horizontal progress bars** instead of D-shaped gauges, and per-conversation model following. Full change log: [FORK.md](FORK.md). Screenshots below use demo data.
+> **Fork notice.** This repository is a fork of [dougen/dsh-deepseek-usage](https://github.com/dougen/dsh-deepseek-usage) (MIT), based on upstream **0.23.0** (version `0.23.3`). It adds: local account readings for Doubao Dock / WorkBuddy / Antigravity (read-only parsing of their local state files, no keys needed), a Bailian Token Plan reading via the `bl` CLI, **horizontal progress bars** instead of D-shaped gauges, and per-conversation model following. Full change log: [FORK.md](FORK.md). Screenshots below use demo data.
 
 English | [中文](README.zh.md)
 

@@ -2,7 +2,7 @@
 
 # dsh-deepseek-usage
 
-> **Fork 说明。** 本仓库是 [dougen/dsh-deepseek-usage](https://github.com/dougen/dsh-deepseek-usage)（MIT）的 fork，基于上游 **0.23.0**（版本号 `0.23.1`）。新增：豆包驿站 / WorkBuddy / Antigravity 的本地账户读数（只读解析它们的本地状态文件，无需 Key）、百炼 Token Plan 的 `bl` CLI 读数、订阅窗口从 D 形仪表盘改为**横向进度条**、卡片跟随当前对话选中的模型。完整变更说明见 [FORK.md](FORK.md)。下方截图为演示数据。
+> **Fork 说明。** 本仓库是 [dougen/dsh-deepseek-usage](https://github.com/dougen/dsh-deepseek-usage)（MIT）的 fork，基于上游 **0.23.0**（版本号 `0.23.3`）。新增：豆包驿站 / WorkBuddy / Antigravity 的本地账户读数（只读解析它们的本地状态文件，无需 Key）、百炼 Token Plan 的 `bl` CLI 读数、订阅窗口从 D 形仪表盘改为**横向进度条**、卡片跟随当前对话选中的模型。完整变更说明见 [FORK.md](FORK.md)。下方截图为演示数据。
 
 [English](README.md) | 中文
 
