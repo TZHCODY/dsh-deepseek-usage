@@ -1,5 +1,6 @@
-# dsh-deepseek-usage — DeepSeek 用量侧边栏插件（npm 包名 @dougen/dsh-deepseek-usage）。
-# Host 半注册 GET /api/deepseek-usage；包声明 dsh.client 提供浏览器侧边栏卡片。
+# @tzhcody/dsh-quota — DSH 多提供商账户额度侧边栏插件（基于 @dougen/dsh-deepseek-usage）。
+# Host 半注册 GET /api/deepseek-usage（与 /all、/accounts、/token、/holidays）；包声明 dsh.client 提供浏览器侧边栏卡片。
+# 条目 id 保留 deepseek-usage，以便兼容既有 profile 的 providerAliases 配置。
 - insert:
     - id: deepseek-usage
-      name: '@dougen/dsh-deepseek-usage'
+      name: '@tzhcody/dsh-quota'

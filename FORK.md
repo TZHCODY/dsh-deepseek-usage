@@ -1,9 +1,11 @@
-# Fork 变更说明：本地读数（豆包驿站 / WorkBuddy / Antigravity / 百炼）与 UI 改进
+# @tzhcody/dsh-quota 变更说明（基于 @dougen/dsh-deepseek-usage）
 
-本仓库是 [`@dougen/dsh-deepseek-usage`](https://github.com/dougen/dsh-deepseek-usage)
-**0.23.0** 的 fork（版本号 **0.23.3**），在原插件上增加了：
+本仓库（`@tzhcody/dsh-quota`，v`0.24.0`）基于 [`@dougen/dsh-deepseek-usage`](https://github.com/dougen/dsh-deepseek-usage)
+**0.23.0**（MIT 协议）修改而来，已更名为更贴合多提供商额度的包名与展示名（「账户额度 / Account Quota」）。
+为兼容既有 profile 的 `providerAliases` 配置，`cordis.patch.yml` 的条目 id 仍保留 `deepseek-usage`，HTTP 路由路径仍保留 `/api/deepseek-usage*`。
+它在原插件上增加了：
 
-1. **kind = `local`** 的一类账户读数：侧边栏那张「DeepSeek 用量」卡片跟随当前对话
+1. **kind = `local`** 的一类账户读数：侧边栏额度卡片跟随当前对话
    选中的模型，切到豆包 / WorkBuddy / Antigravity 的路由时，显示它们自己的余量与用量；
 2. 千问 / 百炼 Token Plan 的 CLI 读数（见下）；
 3. 订阅窗口从 D 形仪表盘改为**横向进度条**；
@@ -182,3 +184,10 @@ node --test test/local.test.mjs test/client-local.test.mjs test/bailian.test.mjs
   - 卡片与弹层在有上次读数时不再置空成纯红字，而是以略淡透明度保留原数值/进度条，并显示琥珀色「已过期 / Expired」徽章与距今时长，悬浮说明展示具体失败原因与「点击重新读取」。
   - 点击卡片（过期/报错时）、「已过期」徽章、折叠态圆点或弹层中的过期行，均携带 `refresh=1` 立即重新读取。
 - `test/bailian.test.mjs`、`test/stale-cache.test.mjs`：新增多对象 stdout、`NO_UPDATE_NOTIFIER=1` 注入、宿主 stale/refresh/本地损坏/Antigravity 防串族、客户端徽章渲染与点击重读测试。
+
+## 0.24.0：更名为 `@tzhcody/dsh-quota`
+
+- 包名由 `@dougen/dsh-deepseek-usage` 改为 `@tzhcody/dsh-quota`（同步 `package.json`、`cordis.patch.yml` 与 `lib/client.js` 的 `__ModuleLoader__` 模块 id）。
+- 展示名称由「DeepSeek 用量 / DeepSeek Usage」改为「账户额度 / Account Quota」（同步 `locale/zh.json`、`locale/en.json`、`lib/client.js` 设置项文案与 README）。
+- 保留 `LICENSE` 原作者版权声明及 `package.json` 的 `forkOf` 字段，并在 README 与本文件中明确标注基于 `dougen/dsh-deepseek-usage`（MIT）修改。
+- 保留 `cordis.patch.yml` 条目 id `deepseek-usage` 与 `/api/deepseek-usage*` 路由路径，避免破坏既有配置。

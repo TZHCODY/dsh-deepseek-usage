@@ -1,8 +1,8 @@
-<img src="icon.svg" alt="dsh-deepseek-usage icon" width="72" align="right" />
+<img src="icon.svg" alt="dsh-quota icon" width="72" align="right" />
 
-# dsh-deepseek-usage
+# @tzhcody/dsh-quota
 
-> **Fork notice.** This repository is a fork of [dougen/dsh-deepseek-usage](https://github.com/dougen/dsh-deepseek-usage) (MIT), based on upstream **0.23.0** (version `0.23.3`). It adds: local account readings for Doubao Dock / WorkBuddy / Antigravity (read-only parsing of their local state files, no keys needed), a Bailian Token Plan reading via the `bl` CLI, **horizontal progress bars** instead of D-shaped gauges, and per-conversation model following. Full change log: [FORK.md](FORK.md). Screenshots below use demo data.
+> **Based on [dougen/dsh-deepseek-usage](https://github.com/dougen/dsh-deepseek-usage).** This plugin (`@tzhcody/dsh-quota`, v`0.24.0`) is modified from upstream `@dougen/dsh-deepseek-usage` **0.23.0** (MIT license). It adds: local account readings for Doubao Dock / WorkBuddy / Antigravity (read-only parsing of their local state files, no keys needed), Qwen / Bailian Token Plan via the `bl` CLI (with `NO_UPDATE_NOTIFIER=1`), unlimited self-hosted model support (`∞`), **horizontal progress bars** instead of D-shaped gauges, per-conversation model following, a click-to-expand **All Quotas** popover, and **stale / Expired fallback** that keeps the last successful reading and retries immediately on click. Full change log: [FORK.md](FORK.md). Screenshots below use demo data.
 
 English | [中文](README.zh.md)
 
@@ -27,7 +27,7 @@ DSH lets you switch between many model providers, but each provider hides its ac
 - **Unit prices of the current model.** The card lists input, input-cache and output prices for the billing period in effect right now, in the provider's own currency. When a provider bills by time of day — DeepSeek's official peak / off-peak schedule (Mon–Fri 09:00–12:00 and 14:00–18:00 Beijing time is peak, evenings, weekends and holidays are off-peak) or OpenRouter's time-of-day pricing — an orange / green dot marks which window is active, and hovering it shows the time left until the next switch.
 ## Supported providers
 
-The matching is by DSH provider id. An unlisted route can be mapped to one of these ids in **Settings → DeepSeek Usage**.
+The matching is by DSH provider id. An unlisted route can be mapped to one of these ids in **Settings → Account Quota**.
 
 | Provider id | Display name | Account reading | Credential |
 | --- | --- | --- | --- |
@@ -64,19 +64,22 @@ The matching is by DSH provider id. An unlisted route can be mapped to one of th
 **Step 2 — install the plugin into the `web` profile:**
 
 ```sh
-# this fork (GitHub):
+# this plugin (GitHub, pinned release):
+dsh plugin --profile web add github:TZHCODY/dsh-deepseek-usage#v0.24.0
+
+# or track main:
 dsh plugin --profile web add github:TZHCODY/dsh-deepseek-usage
 
-# or the upstream release (npm):
+# upstream project (npm):
 dsh plugin --profile web add @dougen/dsh-deepseek-usage
 ```
 
-**Step 3 — restart `dsh web`** and open the URL it prints. The card sits at the bottom of the sidebar, below the Cordis panel button; click it to refresh right away. Provider mappings and subscription tokens are configured in **Settings → DeepSeek Usage**; when the route behind the selected model is not supported, the card offers a **Set up mapping** button that opens that page directly.
+**Step 3 — restart `dsh web`** and open the URL it prints. The card sits at the bottom of the sidebar, below the Cordis panel button; click it to expand the **All Quotas** popover (move the mouse away or press `Esc` to close). If a reading temporarily fails, the card keeps the last successful quota with an **Expired** badge and retries immediately when clicked. Provider mappings and subscription tokens are configured in **Settings → Account Quota**; when the route behind the selected model is not supported, the card offers a **Set up mapping** button that opens that page directly.
 
 <details>
 <summary>Using a Claude Code / OpenAI Codex subscription (OAuth)</summary>
 
-An API key cannot read these subscriptions — they share an OAuth token instead. When DSH detects Claude Code or OpenAI Codex (or a provider mapping targets one of them), a token field appears in **Settings → DeepSeek Usage**, under the provider mappings. Paste the token there and the sidebar card starts reporting that subscription's remaining quota:
+An API key cannot read these subscriptions — they share an OAuth token instead. When DSH detects Claude Code or OpenAI Codex (or a provider mapping targets one of them), a token field appears in **Settings → Account Quota**, under the provider mappings. Paste the token there and the sidebar card starts reporting that subscription's remaining quota:
 
 - **Claude Code** — on a machine signed in to Claude Code, copy `claudeAiOauth.accessToken` from `~/.claude/.credentials.json` (on macOS: the `Claude Code-credentials` keychain item). A token minted by `claude setup-token` also works.
 - **OpenAI Codex** — copy `tokens.access_token` from `~/.codex/auth.json` into the token field, and `tokens.account_id` into the account ID field.
@@ -98,7 +101,7 @@ DSH's built-in `zai-coding-cn` route *is* Zhipu BigModel's personal Coding Plan 
 <summary>Uninstall</summary>
 
 ```sh
-dsh plugin --profile web remove @dougen/dsh-deepseek-usage
+dsh plugin --profile web remove @tzhcody/dsh-quota
 ```
 
 Then restart `dsh web`.

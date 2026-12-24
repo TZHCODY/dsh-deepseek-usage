@@ -1,8 +1,8 @@
-<img src="icon.svg" alt="dsh-deepseek-usage icon" width="72" align="right" />
+<img src="icon.svg" alt="dsh-quota icon" width="72" align="right" />
 
-# dsh-deepseek-usage
+# @tzhcody/dsh-quota
 
-> **Fork 说明。** 本仓库是 [dougen/dsh-deepseek-usage](https://github.com/dougen/dsh-deepseek-usage)（MIT）的 fork，基于上游 **0.23.0**（版本号 `0.23.3`）。新增：豆包驿站 / WorkBuddy / Antigravity 的本地账户读数（只读解析它们的本地状态文件，无需 Key）、百炼 Token Plan 的 `bl` CLI 读数、订阅窗口从 D 形仪表盘改为**横向进度条**、卡片跟随当前对话选中的模型。完整变更说明见 [FORK.md](FORK.md)。下方截图为演示数据。
+> **基于 [dougen/dsh-deepseek-usage](https://github.com/dougen/dsh-deepseek-usage) 修改。** 本插件（`@tzhcody/dsh-quota`，版本 `0.24.0`）衍生自上游 `@dougen/dsh-deepseek-usage` **0.23.0**（MIT 协议）。主要新增：豆包驿站 / WorkBuddy / Antigravity 的本地账户读数（只读解析本地状态文件，无需 Key）、千问 / 百炼 Token Plan 的 `bl` CLI 读数（已禁用自动更新检查）、本地/自托管模型无限额度（`∞`）、订阅窗口**横向进度条**、卡片跟随当前对话模型、点击卡片向上展开**全部额度**弹层，以及读取失败时**保留上次额度并标注「已过期」、点击立即重读**。完整变更说明见 [FORK.md](FORK.md)。下方截图为演示数据。
 
 [English](README.md) | 中文
 
@@ -27,7 +27,7 @@ DSH 可以切换很多家模型提供商，但每家的账户状况藏在不同�
 - **当前模型的单价**。卡片列出输入 / 输入缓存 / 输出的单价，按此刻生效的计费时段取值，币种跟该提供商保持一致。有的提供商按时段计价——DeepSeek 官方峰谷（北京时间周一至周五 09:00–12:00、14:00–18:00 为高峰，夜间、周末、节假日为空闲）或 OpenRouter 的分时定价——卡片会用一枚橙 / 绿指示灯标出当前时段，悬浮可见距下次切换还剩多久。
 ## 支持的提供商
 
-匹配按 DSH 的 provider id 进行。未列出的路由可以在**设置 → DeepSeek 用量**里映射到下表中的某个 id。
+匹配按 DSH 的 provider id 进行。未列出的路由可以在**设置 → 账户额度**里映射到下表中的某个 id。
 
 | Provider id | 显示名称 | 账户读数 | 凭据 |
 | --- | --- | --- | --- |
@@ -64,19 +64,22 @@ DSH 可以切换很多家模型提供商，但每家的账户状况藏在不同�
 **第 2 步——把插件装进 `web` profile：**
 
 ```sh
-# 本 fork（GitHub）：
+# 本插件（GitHub，固定 Release 版本）：
+dsh plugin --profile web add github:TZHCODY/dsh-deepseek-usage#v0.24.0
+
+# 或跟随 main 分支：
 dsh plugin --profile web add github:TZHCODY/dsh-deepseek-usage
 
-# 或上游正式版（npm）：
+# 上游原项目（npm）：
 dsh plugin --profile web add @dougen/dsh-deepseek-usage
 ```
 
-**第 3 步——重启 `dsh web`**，打开它打印的地址。卡片位于侧边栏底部、Cordis 面板按钮下方；点击卡片可立即刷新。提供商映射与订阅令牌在**设置 → DeepSeek 用量**里配置；当前模型背后的路由不被支持时，卡片上会给出「去映射」按钮，点击直接打开这一页。
+**第 3 步——重启 `dsh web`**，打开它打印的地址。卡片位于侧边栏底部、Cordis 面板按钮下方；点击卡片向上展开**全部额度**弹层（移开鼠标或按 `Esc` 收起）。当某家额度临时读取失败时，卡片会保留上次读取到的额度并显示**「已过期」**徽章，点击即可立即跳过缓存重新读取。提供商映射与订阅令牌在**设置 → 账户额度**里配置；当前模型背后的路由不被支持时，卡片上会给出「去映射」按钮，点击直接打开这一页。
 
 <details>
 <summary>使用 Claude Code / OpenAI Codex 订阅（OAuth）</summary>
 
-API Key 读不到这两种订阅——它们走 OAuth 令牌。当 DSH 检测到 Claude Code 或 OpenAI Codex（或有映射目标指向其中之一），**设置 → DeepSeek 用量** 的提供商映射下方会出现令牌填写框。把令牌粘贴进去，侧边栏卡片即可开始显示该订阅的余量：
+API Key 读不到这两种订阅——它们走 OAuth 令牌。当 DSH 检测到 Claude Code 或 OpenAI Codex（或有映射目标指向其中之一），**设置 → 账户额度** 的提供商映射下方会出现令牌填写框。把令牌粘贴进去，侧边栏卡片即可开始显示该订阅的余量：
 
 - **Claude Code**——在已登录 Claude Code 的机器上，从 `~/.claude/.credentials.json` 复制 `claudeAiOauth.accessToken`（macOS 在钥匙串项 `Claude Code-credentials` 里）。`claude setup-token` 产生的令牌也能用。
 - **OpenAI Codex**——从 `~/.codex/auth.json` 复制 `tokens.access_token` 填进令牌框，`tokens.account_id` 填进账号 ID 框。
@@ -98,7 +101,7 @@ DSH 内置的 `zai-coding-cn` 路由就是智谱 BigModel 的个人 Coding Plan�
 <summary>卸载</summary>
 
 ```sh
-dsh plugin --profile web remove @dougen/dsh-deepseek-usage
+dsh plugin --profile web remove @tzhcody/dsh-quota
 ```
 
 然后重启 `dsh web`。

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "DeepSeek Usage",
-    "description": "Shows the balance or subscription quota behind the active model, that model's current unit prices, and the peak / off-peak indicator in the DSH sidebar.",
+    "title": "Account Quota",
+    "description": "Shows the active conversation model's balance, subscription quota, local credits, or unlimited status in the DSH sidebar, with an all-quotas popover, stale-reading fallback with click-to-refresh, unit prices, and peak / off-peak indicator (based on @dougen/dsh-deepseek-usage).",
     "detail": "README.md"
   }
 }

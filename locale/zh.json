@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "DeepSeek 用量",
-    "description": "在 DSH 侧边栏显示当前模型所用账户的余额或订阅余量、该模型的单价，以及峰谷时段指示灯。",
+    "title": "账户额度",
+    "description": "在 DSH 侧边栏显示当前对话模型的账户余额、订阅余量、本地积分或无限额度，支持点击展开全部额度、过期保留上次读数并点击重读、单价及峰谷时段指示灯（基于 @dougen/dsh-deepseek-usage）。",
     "detail": "README.zh.md"
   }
 }
