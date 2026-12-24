@@ -65,10 +65,10 @@ The matching is by DSH provider id. An unlisted route can be mapped to one of th
 
 ```sh
 # this plugin (GitHub, pinned release):
-dsh plugin --profile web add github:TZHCODY/dsh-deepseek-usage#v0.24.0
+dsh plugin --profile web add github:TZHCODY/dsh-quota#v0.24.0
 
 # or track main:
-dsh plugin --profile web add github:TZHCODY/dsh-deepseek-usage
+dsh plugin --profile web add github:TZHCODY/dsh-quota
 
 # upstream project (npm):
 dsh plugin --profile web add @dougen/dsh-deepseek-usage

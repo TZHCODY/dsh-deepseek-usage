@@ -65,10 +65,10 @@ DSH 可以切换很多家模型提供商，但每家的账户状况藏在不同�
 
 ```sh
 # 本插件（GitHub，固定 Release 版本）：
-dsh plugin --profile web add github:TZHCODY/dsh-deepseek-usage#v0.24.0
+dsh plugin --profile web add github:TZHCODY/dsh-quota#v0.24.0
 
 # 或跟随 main 分支：
-dsh plugin --profile web add github:TZHCODY/dsh-deepseek-usage
+dsh plugin --profile web add github:TZHCODY/dsh-quota
 
 # 上游原项目（npm）：
 dsh plugin --profile web add @dougen/dsh-deepseek-usage

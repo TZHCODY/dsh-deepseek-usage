@@ -7,11 +7,11 @@
   "icon": "./icon.svg",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/TZHCODY/dsh-deepseek-usage.git"
+    "url": "git+https://github.com/TZHCODY/dsh-quota.git"
   },
-  "homepage": "https://github.com/TZHCODY/dsh-deepseek-usage",
+  "homepage": "https://github.com/TZHCODY/dsh-quota",
   "bugs": {
-    "url": "https://github.com/TZHCODY/dsh-deepseek-usage/issues"
+    "url": "https://github.com/TZHCODY/dsh-quota/issues"
   },
   "scripts": {
     "test": "node --test \"test/*.test.mjs\""
