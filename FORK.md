@@ -127,7 +127,8 @@ node --test test/local.test.mjs test/client-local.test.mjs test/bailian.test.mjs
   （`activeAccountIds[family]`）的读数；多账号不会并排显示，切账号后最多滞后一个
   心跳（30 秒）。agy-link 自己每小时才轮询一次配额，所以读数不会比它更新。
 - Antigravity 的 OAuth 失效（`authRequired`）或配额接口暂时不可用
-  （`quotaUnavailable`）时，卡片给对应说明而不是显示上一次的旧比例。
+  （`quotaUnavailable`）时，若存在上次成功读数则保留并标注「已过期」，
+  否则直接显示对应说明。
 - 从 npm 安装上游包（`dsh plugin update @dougen/dsh-deepseek-usage`）会用官方版本覆盖本 fork。
 
 ## 不限额度（kind = `unlimited`）
@@ -156,3 +157,28 @@ node --test test/local.test.mjs test/client-local.test.mjs test/bailian.test.mjs
 ## 本地状态文件缓存增强（0.23.3）
 
 - `lib/local.js` 为 `readDoubaoAccount`（`state.json`）与 `readAntigravityAccount`（`pool.json`）新增 `WHOLE_JSON_CACHE`（`readWholeJson`），并为 `JSONL_CACHE` 补全 `ctimeMs` + `ino` 键；文件未变化时心跳不再重复同步读盘与 JSON 解析。
+
+## 点击卡片向上展开全部额度
+
+- `lib/providers.js`：`createProviderResolver` 暴露 `aliasProviderIds`，供汇总路由收录用户映射的本地/第三方路由。
+- `lib/index.js`：新增 `GET /api/deepseek-usage/all`（`auth: "anonymous"` + `isTrustedRequest`），并发汇总已注册路由、当前选中与 `providerAliases` 中的账户读数：
+  - `antigravity` 拆分为 `Antigravity · Gemini` 与 `Antigravity · Claude`（若 anthropic 回落到 google 则去重不重复展示）；
+  - `workbuddy` / `workbuddy-native` 共用本地账本，只保留一条（优先当前选中）；
+  - 多条 DeepSeek 路由同时回落到账号 grant 时只保留一条；
+  - `kind=none` 路由不列入；排序为有效读数 → `unlimited` → 错误。
+- `lib/client.js`：新增 `AllQuotasPopover`（外层 `paddingBottom: 6` 无缝透明桥接区 + `position: fixed` 按卡片包围盒向上展开，避免被侧边栏裁剪；无 `getBoundingClientRect` 时回退 `position: absolute`）。点击卡片切换展开并刷新，移开鼠标或按 `Escape` 收起，错误/未配置卡片同样可点开查看其余账户。
+- `test/all-usage.test.mjs`（新增）：宿主 `/all` 聚合/去重/排序/安全校验与客户端展开/收起交互测试。
+
+## 百炼 CLI 禁用自动更新 + 过期额度保留与点击重读
+
+- `lib/bailian.js`：
+  - `spawn` 时注入 `NO_UPDATE_NOTIFIER: '1'`，避免 `bailian-cli` 在检测到新版本后每次查额度都触发 `npm install -g` 与技能同步，导致耗时飙升或超时。
+  - `parseTokenPlanUsage` 改为按配对花括号提取顶层 JSON 对象，避免 stdout 出现多个 JSON 对象（如 warning）时解析成 `cliShape`。
+- `lib/index.js`：
+  - 缓存 / 在途去重 / `lastGood` 容器改为按 `apply()` 实例创建（`createAccountStore`）；支持 `?refresh=1` 跳过短期缓存。
+  - 除未配置 / 无接口 / 非法 Key 外，读取失败且存在上次成功读数时，主路由与 `/api/deepseek-usage/all` 返回 `stale: true`、`lastUpdatedAt`、`errorCode` 并带回上次 `balance` / `usage` / `local`；Antigravity 按配额族独立存桶避免串族；`/all` 中 stale 条目保留在正常分组不沉底。
+- `lib/client.js`：
+  - 增加内存 + `localStorage`（`dsh-deepseek-usage:lastGood:v1`）双层兜底，宿主重启或 `fetch` 异常时也能回显上次额度。
+  - 卡片与弹层在有上次读数时不再置空成纯红字，而是以略淡透明度保留原数值/进度条，并显示琥珀色「已过期 / Expired」徽章与距今时长，悬浮说明展示具体失败原因与「点击重新读取」。
+  - 点击卡片（过期/报错时）、「已过期」徽章、折叠态圆点或弹层中的过期行，均携带 `refresh=1` 立即重新读取。
+- `test/bailian.test.mjs`、`test/stale-cache.test.mjs`：新增多对象 stdout、`NO_UPDATE_NOTIFIER=1` 注入、宿主 stale/refresh/本地损坏/Antigravity 防串族、客户端徽章渲染与点击重读测试。

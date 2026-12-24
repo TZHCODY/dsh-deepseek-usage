@@ -3,6 +3,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   CLI_AUTH,
   CLI_EMPTY,
@@ -65,4 +68,33 @@ test('找不到 node 时给 cliMissing，而不是当成"没有额度"', async (
   const result = await readBailianTokenPlan(process.env, { nodeBin: '/nonexistent/node' });
   assert.equal(result.ok, false);
   assert.equal(result.code, CLI_MISSING);
+});
+
+test('stdout 出现第二个 JSON 对象（如 warning）时仍能提取用量对象', () => {
+  const raw = '{"per1MonthPercentage":0.25,"per1MonthResetTime":1799942400000,"hasQuotaData":true}\n'
+    + '{"warning":{"code":"AUTO_UPDATE_FAILED","message":"boom"}}\n';
+  const result = parseTokenPlanUsage(raw);
+  assert.equal(result.ok, true);
+  assert.equal(result.usage.windows[0].percent, 25);
+  assert.equal(result.usage.windows[0].resetsAt, 1799942400000);
+});
+
+test('spawn CLI 时注入 NO_UPDATE_NOTIFIER=1，避免触发自动更新拖慢或超时', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dsh-bailian-env-'));
+  const script = join(dir, 'fake-bl.mjs');
+  writeFileSync(
+    script,
+    `const pct = process.env.NO_UPDATE_NOTIFIER === '1' ? 0.35 : 0.99;
+console.log(JSON.stringify({ per1MonthPercentage: pct, per1MonthResetTime: 1799942400000, hasQuotaData: true }));\n`,
+  );
+  try {
+    const result = await readBailianTokenPlan(
+      { ...process.env, NO_UPDATE_NOTIFIER: '0' },
+      { script, home: dir },
+    );
+    assert.equal(result.ok, true);
+    assert.equal(result.usage.windows[0].percent, 35);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
